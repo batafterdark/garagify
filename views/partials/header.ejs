@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Garagify</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-block">
+      <a class="brand" href="/">Garagify</a>
+      <p class="tagline">Managing your inventory!</p>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="/" class="<%= activePage === 'home' ? 'active' : '' %>">Products</a>
+      <a href="/orders" class="<%= activePage === 'orders' ? 'active' : '' %>">Orders</a>
+    </nav>
+  </header>

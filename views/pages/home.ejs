@@ -1,0 +1,118 @@
+<!--home.ejs-->
+<%- include('../partials/header') %>
+<main>
+  <div class="selectionBar">
+    <form action="/" method="GET" class="selection-form">
+      <div class="category-selector">
+        <label for="category">Category:</label>
+        <select id="category" name="category" onchange="this.form.submit()">
+          <option value="all" <%= selectedCategory === 'all' ? 'selected' : '' %>>All</option>
+          <% for (let i=0; i<categories.length; i++) { %>
+            <option
+              value="<%= categories[i].name %>"
+              <%= selectedCategory === categories[i].name ? 'selected' : '' %>
+            >
+              <%= categories[i].name %>
+            </option>
+          <% } %>
+        </select>
+      </div>
+
+      <div class="sorting">
+        <label for="sort">Sort by:</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+          <option value="name" <%= selectedSort === 'name' ? 'selected' : '' %>>Name</option>
+          <option value="price" <%= selectedSort === 'price' ? 'selected' : '' %>>Price</option>
+          <option value="stock" <%= selectedSort === 'stock' ? 'selected' : '' %>>Stock</option>
+        </select>
+      </div>
+    </form>
+
+    <button type="button" id="addItemButton">Add Item</button>
+
+    <dialog id="productDialog">
+      <form id="productForm" action="/" method="POST">
+        <h2 id="productDialogTitle">Add Item</h2>
+        <label for="itemName">Name:</label>
+        <input type="text" id="itemName" name="itemName" required>
+        <label for="itemPrice">Price:</label>
+        <input type="number" id="itemPrice" name="itemPrice" min="0" step="0.01" required>
+        <label for="itemQuantity">Quantity:</label>
+        <input type="number" id="itemQuantity" name="itemQuantity" min="0" step="1" required>
+        <label for="itemCategory">Category:</label>
+        <select id="itemCategory" name="itemCategory" required>
+          <% categories.forEach((category) => { %>
+            <option value="<%= category.id %>"><%= category.name %></option>
+          <% }) %>
+        </select>
+        <button type="submit" id="productSubmitButton">Add</button>
+        <button type="button" id="closeProductDialog">Cancel</button>
+      </form>
+    </dialog>
+  </div>
+
+  <div class="product-list-header">
+    <span>Product</span>
+    <span>Price</span>
+    <span>Quantity</span>
+    <span></span>
+  </div>
+  <div class="product-list">
+    <% products.forEach((product) => { %>
+      <% if (selectedCategory === 'all' || product.category === selectedCategory) { %>
+      <div class="product">
+        <span><%= product.name %></span>
+        <span><%= product.price %></span>
+        <span><%= product.stock %></span>
+        <div class="product-actions">
+          <form action='/product' method=POST>
+            <input type="hidden" name="id" value="<%= product.id %>">
+            <button type="submit" class="deleteProductButton">Delete</button>
+          </form>
+          <button
+            type="button"
+            class="editProductButton"
+            data-id="<%= product.id %>"
+            data-name="<%= product.name %>"
+            data-price="<%= product.price %>"
+            data-stock="<%= product.stock %>"
+            data-category-id="<%= product.categoryId %>"
+          >Edit</button>
+        </div>
+      </div>
+      <% } %>
+    <% }) %>
+  </div>
+  <script>
+    const productDialog = document.getElementById("productDialog");
+    const productForm = document.getElementById("productForm");
+    const productDialogTitle = document.getElementById("productDialogTitle");
+    const productSubmitButton = document.getElementById("productSubmitButton");
+
+    document.getElementById("addItemButton").addEventListener("click", () => {
+      productForm.reset();
+      productForm.action = "/";
+      productDialogTitle.textContent = "Add Item";
+      productSubmitButton.textContent = "Add";
+      productDialog.showModal();
+    });
+
+    document.getElementById("closeProductDialog").addEventListener("click", () => {
+      productDialog.close();
+    });
+
+    document.querySelectorAll(".editProductButton").forEach((button) => {
+      button.addEventListener("click", () => {
+        productForm.reset();
+        productForm.action = `/products/${button.dataset.id}/edit`;
+        productForm.elements.namedItem("itemName").value = button.dataset.name;
+        productForm.elements.namedItem("itemPrice").value = button.dataset.price;
+        productForm.elements.namedItem("itemQuantity").value = button.dataset.stock;
+        productForm.elements.namedItem("itemCategory").value = button.dataset.categoryId;
+        productDialogTitle.textContent = "Edit Item";
+        productSubmitButton.textContent = "Save Changes";
+        productDialog.showModal();
+      });
+    });
+  </script>
+</main>

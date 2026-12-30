@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<main>
+  <div class="order-list">
+    <% orders.forEach((order) => { %>
+      <section class="order-card">
+        <h2 class="order-number">Order <%= order.orderId %></h2>
+        <div class="order-items">
+          <h3>Items:</h3>
+          <ul>
+            <% order.items.forEach((item) => { %>
+              <li class="order-item">
+                <span><%= item.productName %></span>
+                <span><%= item.quantity %> × <%= item.unitPrice %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+        <p class="order-total"><span>Total:</span> <span><%= order.totalPrice %></span></p>
+        <p class="order-created">
+          Created at
+          <time datetime="<%= new Date(order.createdAt).toISOString() %>"><%= new Date(order.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) %></time>
+        </p>
+      </section>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/footer') %>
